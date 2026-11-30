@@ -36,7 +36,8 @@ __zplug::job::parallel::init()
                 "$_zplug_build_log[success]" \
                 "$_zplug_build_log[failure]" \
                 "$_zplug_build_log[timeout]" \
-                "$_zplug_log[update]"
+                "$_zplug_log[update]" \
+                "$_zplug_log[omz]"
             touch "$_zplug_log[update]"
             ;;
         status)
@@ -134,6 +135,7 @@ __zplug::job::parallel::deinit()
             if (( $#status_ok > 0 )); then
                 __zplug::core::core::run_interfaces 'clear'
             fi
+            rm -f "$_zplug_log[omz]"
             ;;
         install)
             if (( ${(k)#status_codes[(R)$_zplug_status[failure]]} == 0 )); then

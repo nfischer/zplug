@@ -225,6 +225,7 @@ __zplug::core::core::variable()
     "install"   "$ZPLUG_HOME/log/install.log"
     "update"    "$ZPLUG_HOME/log/update.log"
     "status"    "$ZPLUG_HOME/log/status.log"
+    "omz"       "$ZPLUG_HOME/log/oh-my-zsh.status"
     )
     _zplug_build_log=(
     "success"   "$ZPLUG_HOME/log/build_success.log"
@@ -252,7 +253,8 @@ __zplug::core::core::variable()
 
     typeset -gx -A _zplug_lock
     _zplug_lock=(
-    "job" "$ZPLUG_HOME/log/job.lock"
+    "job"       "$ZPLUG_HOME/log/job.lock"
+    "oh-my-zsh" "$ZPLUG_HOME/log/oh-my-zsh.lock"
     )
 
     if (( $+ZPLUG_SHALLOW )); then

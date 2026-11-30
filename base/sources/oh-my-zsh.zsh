@@ -31,6 +31,10 @@ __zplug::sources::oh-my-zsh::update()
 {
     local    repo="$1"
     local -A tags
+    local    lock_file="${_zplug_lock[oh-my-zsh]:-$ZPLUG_HOME/log/oh-my-zsh.lock}"
+    local    status_file="${_zplug_log[omz]:-$ZPLUG_HOME/log/oh-my-zsh.status}"
+    local -i status_code=0
+    local    lockfd
 
     tags[dir]="$(
     __zplug::core::core::run_interfaces \
@@ -43,12 +47,35 @@ __zplug::sources::oh-my-zsh::update()
         "$repo"
     )"
 
-    __zplug::utils::git::merge \
-        --dir    "$tags[dir]" \
-        --branch "$tags[at]" \
-        --repo "$repo"
+    zmodload zsh/system 2>/dev/null
 
-    return $status
+    mkdir -p "${lock_file:h}" "${status_file:h}"
+    [[ -f $lock_file ]] || touch "$lock_file"
+
+    if zsystem flock -f lockfd "$lock_file" 2>/dev/null; then
+        if [[ -f $status_file && -s $status_file ]]; then
+            status_code="$(<"$status_file")"
+            zsystem flock -u $lockfd 2>/dev/null
+            return $status_code
+        fi
+
+        __zplug::utils::git::merge \
+            --dir    "$tags[dir]" \
+            --branch "$tags[at]" \
+            --repo   "$repo"
+        status_code=$status
+
+        echo "$status_code" >| "$status_file"
+
+        zsystem flock -u $lockfd 2>/dev/null
+        return $status_code
+    else
+        __zplug::utils::git::merge \
+            --dir    "$tags[dir]" \
+            --branch "$tags[at]" \
+            --repo   "$repo"
+        return $status
+    fi
 }
 
 __zplug::sources::oh-my-zsh::get_url()
